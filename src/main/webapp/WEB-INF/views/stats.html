@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Статистика · ЛР4</title>
+    <link rel="icon" href="data:,">
+    <link rel="stylesheet" th:href="@{/assets/style.css}">
+    <script defer th:src="@{/assets/time.js}"></script>
+    <script defer th:src="@{/assets/stats.js}"></script>
+</head>
+<body>
+<main class="layout-table stats">
+    <h1 id="header">Статистика проверок</h1>
+    <div class="content-cell">
+        <dl class="counters">
+            <div><dt>Всего точек</dt><dd id="total" th:text="${stats.total}">0</dd></div>
+            <div><dt>Попадания</dt><dd class="hit" th:text="${stats.hits}">0</dd></div>
+            <div><dt>Промахи</dt><dd class="miss" th:text="${stats.misses}">0</dd></div>
+        </dl>
+        <p class="last-clear">Последняя очистка
+            <time th:if="${stats.lastClear != null}" th:datetime="${stats.lastClear}" th:text="${stats.lastClear}"></time>
+            <span th:if="${stats.lastClear == null}">ещё не проводилась</span>
+        </p>
+        <div class="actions">
+            <a class="primary" th:href="@{/points}">Перейти к проверке</a>
+            <button id="open-clear" class="danger" type="button">Очистить историю</button>
+        </div>
+    </div>
+</main>
+<dialog id="confirm-clear" aria-labelledby="dialog-title" aria-describedby="warning">
+    <h2 id="dialog-title">Очистить историю?</h2>
+    <p id="warning">Все точки будут удалены у всех пользователей. Восстановить их не получится.</p>
+    <form class="actions" method="post" th:action="@{/clear}">
+        <button type="button" id="cancel" autofocus>Отмена</button>
+        <button type="submit" class="danger">Удалить все точки</button>
+    </form>
+</dialog>
+</body>
+</html>

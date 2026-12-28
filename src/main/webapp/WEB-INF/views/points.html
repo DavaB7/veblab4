@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Проверка точки · ЛР4</title>
+    <link rel="icon" href="data:,">
+    <link rel="stylesheet" th:href="@{/assets/style.css}">
+    <script defer th:src="@{/assets/time.js}"></script>
+    <script defer th:src="@{/assets/graph.js}"></script>
+    <script defer th:src="@{/assets/main.js}"></script>
+</head>
+<body>
+<main class="layout-table">
+    <h1 id="header">Балкуев Давид Русланович, Группа P3232, Вариант №93236473</h1>
+    <div class="workspace">
+        <div class="content-cell canvas-container">
+            <canvas id="graph" width="440" height="440" th:data-url="@{/graph}" th:data-limit="${graphLimit}"
+                    aria-label="Четверть круга в I четверти, треугольник во II, прямоугольник в III">
+                Для отображения области нужен браузер с поддержкой Canvas.
+            </canvas>
+            <div class="error" id="graph-msg" role="status"></div>
+        </div>
+        <div class="content-cell form-container">
+            <form id="check-form" method="post" th:action="@{/points}" novalidate autocomplete="off">
+                <div class="input-group">
+                    <label for="x-input">Координата X (−3 ... 5):</label>
+                    <input type="text" name="x" id="x-input" placeholder="−3 ... 5" aria-describedby="x-error"
+                           inputmode="decimal" maxlength="32" required>
+                    <div class="error" id="x-error" role="alert"></div>
+                </div>
+                <div class="input-group">
+                    <span id="y-label">Координата Y:</span>
+                    <div class="y-group" role="group" aria-labelledby="y-label">
+                        <label th:each="y : ${yValues}">
+                            <input type="checkbox" name="y" th:value="${y}"> <span th:text="${y}"></span>
+                        </label>
+                    </div>
+                    <div class="error" id="y-error" role="alert"></div>
+                </div>
+                <div class="input-group">
+                    <span id="r-label">Радиус R:</span>
+                    <div class="r-buttons" role="group" aria-labelledby="r-label">
+                        <button th:each="r : ${radii}" type="button" class="r-btn" th:data-r="${r}"
+                                aria-pressed="false" th:text="${r}"></button>
+                    </div>
+                    <input type="hidden" name="r" id="r-input">
+                    <div class="error" id="r-error" role="alert"></div>
+                </div>
+                <div class="actions">
+                    <button type="submit" class="primary">Проверить</button>
+                    <a th:href="@{/}">Статистика</a>
+                </div>
+                <p id="feedback" role="status"></p>
+            </form>
+        </div>
+    </div>
+    <div class="content-cell table-wrap">
+        <table id="result-table" aria-label="Проверенные точки" th:fragment="results">
+            <thead>
+            <tr>
+                <th scope="col">X</th>
+                <th scope="col">Y</th>
+                <th scope="col">R</th>
+                <th scope="col">Результат</th>
+                <th scope="col">Дата и время</th>
+                <th scope="col">Время работы</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:if="${#lists.isEmpty(rows)}"><td class="empty" colspan="6">Пока нет проверенных точек</td></tr>
+            <tr th:each="row : ${rows}" th:attr="data-x=${row.x},data-y=${row.y},data-r=${row.r},data-hit=${row.hit}">
+                <td th:text="${row.x}"></td>
+                <td th:text="${row.y}"></td>
+                <td th:text="${row.r}"></td>
+                <td th:class="${row.hit ? 'hit' : 'miss'}" th:text="${row.hit ? 'Попадание' : 'Промах'}"></td>
+                <td><time th:datetime="${row.timestamp}" th:text="${row.timestamp}"></time></td>
+                <td th:text="|${row.duration} мс|"></td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</main>
+</body>
+</html>
